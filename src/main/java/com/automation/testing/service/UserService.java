@@ -34,7 +34,7 @@ public class UserService {
 	@Autowired
 	private DriverConfig driverConfig;
 
-	public synchronized boolean userLogin(String department) {
+	public  boolean userLogin(String department) {
 		try {
 
 			Thread.sleep(2000);
@@ -177,7 +177,7 @@ public class UserService {
 			WebElement elm1 = MidsUtile.getElement(wait, cofPath);
 			Thread.sleep(300);
 			elm1.click();
-			System.out.println("User fill the OTP" + department);
+			System.out.println("User fill the OTP: " + department);
 
 			driverConfig.waitForIdle(driver);
 

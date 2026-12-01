@@ -205,4 +205,100 @@ public class TrafficShiftingValidation {
 		return mp;
 	}
 
+	public static Map<String, String> snpmValidations(String type) {
+
+		if (type.equals("sample"))
+			return Map.ofEntries(Map.entry("TEST_ABC_19", "2301:3900:13:243:0:9:0:FF"),
+					Map.entry("TEST_ABC_20", "2301:3900:13:243:0:9:0:D0"),
+					Map.entry("TEST_ABC_10", "2401:4900:14:434:0:10:0:CD"),
+					Map.entry("TEST_ABC_11", "2401:3900:14:434:0:9:0:CC"),
+					Map.entry("TEST_ABC_12", "2301:3900:13:434:0:9:0:CA"),
+					Map.entry("TEST_ABC_13", "2301:3900:13:243:0:9:1:C2"),
+					Map.entry("TEST_ABC_14", "2311:3200:12:243:0:9:0:CA"),
+					Map.entry("TEST_ABC_15", "2301:3600:12:223:0:9:0:D0"),
+					Map.entry("TEST_ABC_16", "2301:3900:13:243:0:9:0:1C0"),
+					Map.entry("TEST_ABC_17", "2301:3900:13:243:0:9:0:10D1"),
+					Map.entry("TEST_ABC_18", "2301:3900:13:243:0:9:0:1C1"));
+
+		Map<String, String> statementMap = Map.ofEntries(
+				Map.entry("Anchor eNB IP1", "Anchor eNB IP1 contains a valid IPv6 address"),
+
+				Map.entry("Anchor eNB IP1/4G BBU1 UP IP", "Anchor eNB IP1 blank, 4G BBU1 UP IP has valid IPv6"),
+
+				Map.entry("Anchor eNB IP1/4G BBU1 UP IP/gNB IP2",
+						"Anchor eNB IP1 and 4G BBU1 UP IP blank, gNB IP2 has valid IPv6"),
+
+				Map.entry("snmp1", "Priority order respected when multiple fields have valid IPv6"),
+
+				Map.entry("snmp2", "Single-digit last hextet (e.g., \"a\")"),
+
+				Map.entry("snmp3", "Two-digit last hextet (e.g., \"10\")"),
+
+				Map.entry("snmp4", "Three-digit last hextet, only last 2 digits used (e.g., \"101\")"),
+
+				Map.entry("snmp5", "Four-digit last hextet, only last 2 digits used (e.g., \"1011\")"),
+
+				Map.entry("snmp6", "End-to-end example from spec: 2401:4900:4c:c495:0:1511:0:101"),
+
+				Map.entry("snmp7", "Convert processed hextet \"a\" to decimal"),
+				Map.entry("snmp8", "Convert processed hextet \"10\" to decimal"),
+				Map.entry("snmp9", "Convert processed hextet \"01\" to decimal"),
+				Map.entry("snmp10", "Convert processed hextet \"11\" to decimal"),
+
+				Map.entry("snmp11", "Decimal value at 63 (just below threshold) allows processing"),
+
+				Map.entry("snmp12", "Decimal value well below 64 continues processing"),
+
+				Map.entry("snmp13", "Apply offset to decimal value 10"),
+				Map.entry("snmp14", "Apply offset to decimal value 16"),
+				Map.entry("snmp15", "Apply offset to decimal value 1"),
+				Map.entry("snmp16", "Apply offset to decimal value 17"),
+
+				Map.entry("snmp17", "Convert offset value 202 back to hex"),
+				Map.entry("snmp18", "Convert offset value 208 back to hex"),
+				Map.entry("snmp19", "Convert offset value 193 back to hex"),
+				Map.entry("snmp20", "Convert offset value 209 back to hex"),
+
+				Map.entry("snmp21", "1-2 digit last hextet: full hextet replaced (\"a\" → CA)"),
+
+				Map.entry("snmp22", "1-2 digit last hextet: full hextet replaced (\"10\" → D0)"),
+
+				Map.entry("snmp23", "3-4 digit last hextet: only last 2 digits replaced (\"101\" → 1C1)"),
+
+				Map.entry("snmp24", "3-4 digit last hextet: only last 2 digits replaced (\"1011\" → 10D1)"),
+
+				Map.entry("snmp25", "SNMP IP auto-populated in TS Report on successful derivation"),
+
+				Map.entry("snmp26", "TS Plan upload succeeds after successful SNMP IP derivation"),
+
+				Map.entry("snmp27", "Leading zero preserved in extracted hextet (e.g., \"01\") into list"));
+
+		return statementMap;
+
+	}
+
+	public static List<String> getCsrVal() {
+		return List.of(
+				"Project Category / New HOP Installed / RA Status||Verify CSR plan eligibility with New HOP Installed = Yes/No and valid RA Status.",
+				"New HOP Deployment Status / RA Status||Verify CSR eligibility when New HOP Deployment Status is not AT Accepted or RA Status is not eligible.",
+				"Project Category / Plan Assignment||Verify CSR confirmation eligibility for non-CSR projects and assignment of eligible CSR plans.",
+				"CSR Confirmation – Yes/No||Verify manual CSR confirmation with Yes and No options and their respective workflow behavior.",
+				"CSR Confirmation – Hold||Verify manual CSR confirmation with Hold – Descope and Hold – Revise Plan.",
+				"CSR Confirmation – Field Validation||Verify available CSR confirmation options and validation when CSR confirmation is not selected.",
+				"CSR Confirmation / Plan Stage||Verify saved CSR confirmation and corresponding plan stage after Yes, No, and Hold confirmation.",
+				"CSR Bulk Upload / Circle||Verify bulk confirmation with blank Circle by Admin and valid Circle.",
+				"CSR Bulk Upload – Circle Validation||Verify bulk upload with blank and invalid Circle values.",
+				"CSR Bulk Upload – Completion Status||Verify bulk upload with blank and invalid CSR Completion Status values.",
+				"CSR Bulk Upload – TS Plan ID||Verify bulk upload with invalid and duplicate TS Plan IDs.",
+				"CSR Bulk Upload / Plan Stage||Verify bulk confirmation for plans outside the CSR Confirmation Pending stage.",
+				"CSR Bulk Upload – Multiple Records||Verify bulk confirmation for multiple eligible plans and mixed valid/invalid records.",
+				"CSR Bulk Upload – Template Validation||Verify bulk upload using an incorrect template.",
+				"CSR Confirmation – User Permissions||Verify manual CSR confirmation by Admin and normal users.",
+				"CSR Confirmation – TS Plan Modification||Verify modification of other TS plan fields during CSR Confirmation Pending.",
+				"CSR Confirmation – Assignment||Verify manual and bulk assignment during CSR Confirmation Pending.",
+				"CSR Confirmation – Assignment Workflow||Verify plan assignment after Yes confirmation and automatic assignment/history after Hold confirmation.",
+				"Planning Hold Category – Validation||Verify Hold confirmation without Planning Hold Category and with unsupported Planning Hold Category.",
+				"CSR Bulk Upload – Workflow||Verify plan stage and workflow after bulk Yes and No confirmations.");
+	}
+
 }

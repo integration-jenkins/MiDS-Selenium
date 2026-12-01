@@ -10,8 +10,11 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.scheduling.annotation.EnableAsync;
 
 import com.automation.testing.dismantle.DismantleBulkUpload;
+import com.automation.testing.dismantle.DismantleManualAssignment;
+import com.automation.testing.dismantle.DismantlePlanCompletionTest;
 import com.automation.testing.dismantle.DownloadDismantleReports;
 import com.automation.testing.testcase.AtBulkUploadRaiseAccept;
+import com.automation.testing.testcase.BulkAssignmentForMIDS;
 import com.automation.testing.testcase.BulkRevisionTest;
 import com.automation.testing.testcase.BulkUploadFunctionalityTest;
 import com.automation.testing.testcase.DprBulkUploadTest;
@@ -19,12 +22,16 @@ import com.automation.testing.testcase.DprPlanCompletionTest;
 import com.automation.testing.testcase.LbBulkUploadTest;
 import com.automation.testing.testcase.ManualAssignment;
 import com.automation.testing.testcase.PhyAtTest;
+import com.automation.testing.testcase.PriTest;
 import com.automation.testing.testcase.RequestForCancellationTest;
 import com.automation.testing.testcase.SoftAtBulkUploadTest;
 import com.automation.testing.testcase.VerifyAllPages;
 import com.automation.testing.testcase.VerifyNewDeploymentReports;
 import com.automation.testing.traffic.BulkOptionsTest;
+import com.automation.testing.traffic.CsrValidationTest;
 import com.automation.testing.traffic.DownloadTrafficShiftingReports;
+import com.automation.testing.traffic.ManualAssignmentTS;
+import com.automation.testing.traffic.SnmpBulkTest;
 import com.automation.testing.traffic.TrafficShiftingBulkUploadTest;
 import com.automation.testing.traffic.TrafficShiftingPlanTest;
 
@@ -45,7 +52,10 @@ public class TestingApplication {
 				"Verify TS plan process", "Traffic Shifting BUlK UPLOAD", "Download All Dismantle Reports",
 				"Manual Assignment Test", "Verify Bulk Upload (Upload Assignment, Cancellation and soft Upgrade",
 				"TS Bulk Options Test", "Dismantle Bulk Upload Test", "Verify Request For cancellations",
-				"Verify All Pages", "Verify Phy AT (Bulk + Manual)", "Bulk Revision Test" };
+				"Verify All Pages", "Verify Phy AT (Bulk + Manual)", "Bulk Revision Test",
+				"Traffic Shifting Manual Assignment", "Dismantle Manual Assignment",
+				"Bulk Assignment For All Department", "SNMP BULK TEST (TS)", "PRI Test", "TS CSR TEST",
+				"Dismantle Plan Completion Test" };
 
 		boolean b = true;
 		System.out.println("Select the testing.");
@@ -148,7 +158,41 @@ public class TestingApplication {
 				bulkTest.run();
 				break;
 			}
-
+			case "19": {
+				ManualAssignmentTS test = context.getBean(ManualAssignmentTS.class);
+				test.run();
+				break;
+			}
+			case "20": {
+				DismantleManualAssignment test = context.getBean(DismantleManualAssignment.class);
+				test.run();
+				break;
+			}
+			case "21": {
+				BulkAssignmentForMIDS test = context.getBean(BulkAssignmentForMIDS.class);
+				test.run();
+				break;
+			}
+			case "22": {
+				SnmpBulkTest test = context.getBean(SnmpBulkTest.class);
+				test.run();
+				break;
+			}
+			case "23": {
+				PriTest test = context.getBean(PriTest.class);
+				test.run();
+				break;
+			}
+			case "24": {
+				CsrValidationTest test = context.getBean(CsrValidationTest.class);
+				test.run();
+				break;
+			}
+			case "25": {
+				DismantlePlanCompletionTest test = context.getBean(DismantlePlanCompletionTest.class);
+				test.run();
+				break;
+			}
 			default:
 				b = false;
 				log.info("Test is Stop...");

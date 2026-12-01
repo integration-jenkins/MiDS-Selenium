@@ -23,7 +23,8 @@ public class DriverConfig {
 		String driverPath = "D:\\automationdrivers\\drivers\\geckodriver.exe";
 		String binaryPath = "C:\\Program Files\\Mozilla Firefox\\firefox.exe";
 
-		String projectUrl = "https://mids-test.airtel.com/"
+		String projectUrl = 
+				"https://mids-test.airtel.com/"
 //				"https://mids.airtel.com"
 		;
 

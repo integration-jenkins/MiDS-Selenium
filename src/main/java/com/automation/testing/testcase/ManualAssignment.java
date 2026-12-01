@@ -234,7 +234,7 @@ public class ManualAssignment {
 			MidsUtile.clickElement(elemnt1);
 			driverConfig.waitForIdle(driver);
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.info(user + " : " + e.getMessage());
 			return false;
 		}
 		return true;

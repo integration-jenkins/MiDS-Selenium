@@ -195,6 +195,11 @@ public class NavigateLocatorUtile {
 				+ idx + "]";
 	}
 
+	public static String getCustomPathDeploymentReportsOps(int idx) {
+		return "/html[1]/body[1]/div[3]/app-layout-left-hybrid[1]/div[2]/div[1]/vaadin-vertical-layout[1]/div[1]/vaadin-vertical-layout[1]/div[4]/iron-collapse-layout[1]/vaadin-vertical-layout[1]/a["
+				+ idx + "]";
+	}
+
 	public static boolean openAtTab(WebDriver driver, WebDriverWait wait, int idx) {
 
 		String path = "/html/body/div[3]/app-layout-left-hybrid/div[3]/vaadin-vertical-layout/vaadin-form-layout/vaadin-horizontal-layout[1]/vaadin-tabs/vaadin-tab["

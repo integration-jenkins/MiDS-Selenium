@@ -73,13 +73,18 @@ public class ExportSheetService {
 			// 2) MW LB REPORT
 			runOpenAndDownload(ProcessName.OPEN_MW_LB_REPORT, () -> {
 				boolean b = true;
-				if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())
-						|| user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+				if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())) {
 					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
 							NavigateButtonPath.LB_BUTTON_FOR_OPS.getPath());
 					Thread.sleep(500);
 					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
 							NavigateButtonPath.MW_LB_BUTTON_OPS.getPath());
+				} else if (user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
+							NavigateButtonPath.LB_BUTTON_FOR_MS.getPath());
+					Thread.sleep(500);
+					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
+							NavigateButtonPath.MW_LB_BUTTON_MS.getPath());
 				} else {
 					b = NavigateLocatorUtile.navigateToLBReport(driver, wait);
 				}
@@ -91,10 +96,12 @@ public class ExportSheetService {
 			// 3) UBR LB REPORT
 			runOpenAndDownload(ProcessName.OPEN_UBR_LB_REPORT, () -> {
 				boolean b = false;
-				if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())
-						|| user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+				if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())) {
 					b = NavigateLocatorUtile.navigateToLocation(driver, wait,
 							NavigateButtonPath.UBR_LB_BUTTON_OPS.getPath());
+				} else if (user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+					b = NavigateLocatorUtile.navigateToLocation(driver, wait,
+							NavigateButtonPath.UBR_LB_BUTTON_MS.getPath());
 				} else {
 					b = NavigateLocatorUtile.navigateToLBReportUBR(driver, wait);
 				}
@@ -106,10 +113,15 @@ public class ExportSheetService {
 			// 4) DPR REPORT
 			runOpenAndDownload(ProcessName.OPEN_DPR_REPORT, () -> {
 				boolean b = true;
-				if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())
-						|| user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+				if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())) {
 					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
 							NavigateButtonPath.DEPLOYMENT_REPORT_FOR_OPS.getPath());
+					Thread.sleep(500);
+					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
+							NavigateLocatorUtile.getCustomPathDeploymentReportsOps(1));
+				} else if (user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
+							NavigateButtonPath.DEPLOYMENT_REPORT_FOR_MS.getPath());
 					Thread.sleep(500);
 					b &= NavigateLocatorUtile.navigateToLocation(driver, wait,
 							NavigateLocatorUtile.getCustomPathDeploymentReports(1));
@@ -131,8 +143,7 @@ public class ExportSheetService {
 					|| user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
 				runOpenAndDownload(ProcessName.OPEN_DEPLOYMENT_ASSIGNMENT_REPORT, () -> {
 					boolean b = false;
-					if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())
-							|| user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+					if (user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
 						b = NavigateLocatorUtile.navigateToLocation(driver, wait,
 								NavigateLocatorUtile.getCustomPathDeploymentReports(3));
 					} else if (user.equals(Department.CIRCLE_MW_PLANNER.getName())) {
@@ -154,7 +165,7 @@ public class ExportSheetService {
 					boolean b = false;
 					if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())) {
 						b = NavigateLocatorUtile.navigateToLocation(driver, wait,
-								NavigateLocatorUtile.getCustomPathDeploymentReports(3));
+								NavigateLocatorUtile.getCustomPathDeploymentReportsOps(3));
 					} else if (user.equals(Department.CIRCLE_MW_PLANNER.getName())) {
 						b = NavigateLocatorUtile.navigateToPRIssueReport(driver, wait);
 					} else {
@@ -174,7 +185,7 @@ public class ExportSheetService {
 					boolean b = false;
 					if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())) {
 						b = NavigateLocatorUtile.navigateToLocation(driver, wait,
-								NavigateLocatorUtile.getCustomPathDeploymentReports(4));
+								NavigateLocatorUtile.getCustomPathDeploymentReportsOps(4));
 					} else if (user.equals(Department.CIRCLE_MW_PLANNER.getName())) {
 						b = NavigateLocatorUtile.navigateToAssignmentReport(driver, wait);
 					} else {
@@ -198,7 +209,7 @@ public class ExportSheetService {
 						"[" + errorReport + "] has invalid count", user, driver, process, data);
 				reportCountMap.clear();
 			} catch (Exception e) {
-				log.error(user+" : Error verifying report count", e);
+				log.error(user + " : Error verifying report count", e);
 			}
 
 			Thread.sleep(500);
@@ -227,8 +238,10 @@ public class ExportSheetService {
 		// SOFT AT REPORTS (ERICSSON)
 		runOpenAndDownload(ProcessName.OPEN_ERICSSON_AT, () -> {
 			boolean b = false;
-			if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())
-					|| user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
+			if (user.equals(Department.CIRCLE_OPERATION_TEAM.getName())) {
+				b = NavigateLocatorUtile.navigateToLocation(driver, wait,
+						NavigateLocatorUtile.getCustomPathDeploymentReportsOps(2));
+			} else if (user.equals(Department.CIRCLE_MS_PARTNER.getName())) {
 				b = NavigateLocatorUtile.navigateToLocation(driver, wait,
 						NavigateLocatorUtile.getCustomPathDeploymentReports(2));
 			} else if (user.equals(Department.CIRCLE_MW_PLANNER.getName())) {

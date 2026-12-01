@@ -3,9 +3,14 @@ package com.automation.testing.service;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -319,6 +324,101 @@ public class BulkUploadService {
 		return b;
 	}
 
+	public boolean uploadSheetForLargeData(String circle, String path, List<BulkUploadError> errorMap) {
+		boolean b = true;
+		try {
+			// select the circle
+			if (!circle.isEmpty()) {
+				b &= selectCircleTab(circle);
+			}
+			// upload the sheet
+			b &= uploadFileTab(path);
+
+//			b &= verifyAtUpload(errorMap);
+
+			b &= bulkOptionsVerify(errorMap);
+
+			driverConfig.waitForIdle(driver);
+
+			log.info("Bulk Upload Errors = " + errorMap);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+		return b;
+	}
+
+	public static List<List<String>> getAllGridData(WebDriver driver) throws InterruptedException {
+
+		JavascriptExecutor js = (JavascriptExecutor) driver;
+
+		WebElement grid = driver.findElement(By.cssSelector("vaadin-grid.list-view"));
+
+		Set<String> uniqueRows = new LinkedHashSet<>();
+
+		int sameCount = 0;
+		int previousCount = 0;
+
+		while (sameCount < 3) {
+
+			// Get currently rendered cells
+			List<WebElement> cells = driver
+					.findElements(By.cssSelector("vaadin-grid.list-view vaadin-grid-cell-content"));
+
+			// Skip first 2 cells because they are headers
+			for (int i = 2; i + 1 < cells.size(); i += 2) {
+
+				String rowNumber = cells.get(i).getText().trim();
+				String error = cells.get(i + 1).getText().trim();
+
+				if (!rowNumber.isEmpty()) {
+					uniqueRows.add(rowNumber + "###" + error);
+				}
+			}
+
+			// Check whether new rows were found
+			if (uniqueRows.size() == previousCount) {
+				sameCount++;
+			} else {
+				sameCount = 0;
+				previousCount = uniqueRows.size();
+			}
+
+			// Scroll the Vaadin grid
+			js.executeScript("""
+					    const grid = arguments[0];
+
+					    const root = grid.shadowRoot;
+
+					    if (!root) {
+					        return;
+					    }
+
+					    const scroller =
+					        root.querySelector('[part="scroller"]');
+
+					    if (scroller) {
+					        scroller.scrollTop += 400;
+					    }
+					""", grid);
+
+			Thread.sleep(500);
+		}
+
+		// Convert Set to List
+		List<List<String>> result = new ArrayList<>();
+
+		for (String row : uniqueRows) {
+
+			String[] data = row.split("###", 2);
+
+			result.add(Arrays.asList(data[0], data.length > 1 ? data[1] : ""));
+		}
+
+		return result;
+	}
+
 	public boolean downloadSampleSheet() {
 		try {
 			String download = "//*[@id=\"overlay\"]/flow-component-renderer/div/a[1]";
@@ -422,44 +522,7 @@ public class BulkUploadService {
 			bulkUploadWrapper.setTotalNewPlans(
 					recordDetails.get("Total Records") != null ? recordDetails.get("Total Records") : -10);
 
-			WebElement gridScrollable = driver.findElement(By.xpath("//*[@id='overlay']//vaadin-grid"));
-			JavascriptExecutor js = (JavascriptExecutor) driver;
-
-			try {
-				if (errorCount > 0) {
-					Integer idx = 0;
-					Integer counter = 0;
-					while (counter < errorCount) {
-						String rowNumberpath = "//*[@id=\"overlay\"]/flow-component-renderer/div/vaadin-grid/vaadin-grid-cell-content["
-								+ (idx + 7) + "]";
-						String rowMessagePath = "//*[@id=\"overlay\"]/flow-component-renderer/div/vaadin-grid/vaadin-grid-cell-content["
-								+ (idx + 8) + "]";
-
-						js.executeScript("arguments[0].scrollBy(0,200);", gridScrollable);
-
-						WebElement element1 = wait
-								.until(ExpectedConditions.elementToBeClickable(By.xpath(rowNumberpath)));
-
-						WebElement element2 = wait
-								.until(ExpectedConditions.elementToBeClickable(By.xpath(rowMessagePath)));
-
-						String i = element1.getText();
-						String j = element2.getText();
-
-						errorMap.add(new BulkUploadError(i, j));
-
-						idx += 2;
-						counter++;
-					}
-				}
-
-			} catch (Exception e) {
-				// TODO: handle exception
-				e.printStackTrace();
-				errorMap.add(new BulkUploadError("1", "Issue in Error Messages"));
-				log.info("Issue in Error Messages :: total error = " + errorMap.size() + " error = ss" + errorMap);
-				return false;
-			}
+			fetchAllErrors(driver, wait, errorCount, errorMap);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -470,6 +533,276 @@ public class BulkUploadService {
 		return true;
 	}
 
+	
+	public static boolean fetchAllErrors(
+	        WebDriver driver,
+	        WebDriverWait wait,
+	        int errorCount,
+	        List<BulkUploadError> errorMap) {
+
+	    try {
+	        WebElement grid = wait.until(
+	                ExpectedConditions.presenceOfElementLocated(
+	                        By.cssSelector("#overlay vaadin-grid.list-view")
+	                )
+	        );
+
+	        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+	        // Use LinkedHashMap to maintain order
+	        Map<String, BulkUploadError> errors = new LinkedHashMap<>();
+	        String previousSnapshot = "";
+	        int noChangeCount = 0;
+	        int scrollAttempts = 0;
+	        int maxScrollAttempts = 500;
+	        
+	        // Track which row numbers we've seen with errors
+	        Set<String> processedRowsWithErrors = new HashSet<>();
+
+	        while (errors.size() < errorCount && scrollAttempts < maxScrollAttempts) {
+	            scrollAttempts++;
+
+	            // Wait for grid to stabilize
+	            Thread.sleep(500);
+
+	            // Get CURRENT rendered cells
+	            List<WebElement> cells = driver.findElements(
+	                    By.cssSelector(
+	                            "#overlay vaadin-grid.list-view " +
+	                            "vaadin-grid-cell-content"
+	                    )
+	            );
+
+	            // Build snapshot for change detection
+	            StringBuilder snapshotBuilder = new StringBuilder();
+	            for (WebElement cell : cells) {
+	                String text = cell.getText().trim();
+	                if (!text.isEmpty()) {
+	                    snapshotBuilder.append(text).append("||");
+	                }
+	            }
+	            String currentSnapshot = snapshotBuilder.toString();
+
+	            // Read current rendered rows
+	            int dataStart = 6;
+
+	            for (int i = dataStart; i + 1 < cells.size(); i += 2) {
+	                try {
+	                    String rowNumber = cells.get(i).getText().trim();
+	                    String errorMessage = cells.get(i + 1).getText().trim();
+
+	                    // CRITICAL FIX: Skip if row number is empty OR error message is empty
+	                    if (rowNumber.isEmpty() || errorMessage.isEmpty()) {
+	                        continue;
+	                    }
+
+	                    // Check if this is a valid row number (numeric)
+	                    try {
+	                        Integer.parseInt(rowNumber);
+	                    } catch (NumberFormatException e) {
+	                        // Not a valid row number, skip
+	                        continue;
+	                    }
+
+	                    // Only add if we haven't seen this row with an error before
+	                    if (!errors.containsKey(rowNumber)) {
+	                        errors.put(
+	                                rowNumber,
+	                                new BulkUploadError(rowNumber, errorMessage)
+	                        );
+	                        processedRowsWithErrors.add(rowNumber);
+
+	                        System.out.println(
+	                                "Fetched " + errors.size() + "/" + errorCount +
+	                                " : Row " + rowNumber + " -> " + 
+	                                (errorMessage.length() > 50 ? 
+	                                 errorMessage.substring(0, 50) + "..." : 
+	                                 errorMessage)
+	                        );
+	                    }
+
+	                } catch (Exception e) {
+	                    // Skip problematic cells
+	                    continue;
+	                }
+
+	                if (errors.size() >= errorCount) {
+	                    break;
+	                }
+	            }
+
+	            if (errors.size() >= errorCount) {
+	                break;
+	            }
+
+	            // Check if DOM changed
+	            if (currentSnapshot.equals(previousSnapshot)) {
+	                noChangeCount++;
+	            } else {
+	                noChangeCount = 0;
+	            }
+
+	            previousSnapshot = currentSnapshot;
+
+	            // SCROLLING STRATEGY
+	            boolean scrolled = false;
+
+	            // Try multiple scroll strategies
+	            try {
+	                // Strategy 1: Vaadin Grid shadow DOM scroller
+	                Long scrollResult = (Long) js.executeScript("""
+	                    const grid = arguments[0];
+	                    if (!grid) return 0;
+	                    
+	                    const root = grid.shadowRoot;
+	                    if (!root) return 0;
+	                    
+	                    // Try different scroller selectors
+	                    const selectors = [
+	                        '[part="scroller"]',
+	                        '[part="items"]',
+	                        '.scroller',
+	                        '.items',
+	                        'div[style*="overflow"]'
+	                    ];
+	                    
+	                    let scroller = null;
+	                    for (const selector of selectors) {
+	                        scroller = root.querySelector(selector);
+	                        if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+	                            break;
+	                        }
+	                    }
+	                    
+	                    if (!scroller) {
+	                        // Search all elements in shadow DOM
+	                        const allElements = root.querySelectorAll('*');
+	                        for (const el of allElements) {
+	                            if (el.scrollHeight > el.clientHeight + 5) {
+	                                scroller = el;
+	                                break;
+	                            }
+	                        }
+	                    }
+	                    
+	                    if (!scroller) return 0;
+	                    
+	                    // Scroll by 70% of viewport
+	                    const scrollAmount = Math.floor(scroller.clientHeight * 0.7);
+	                    const currentScroll = scroller.scrollTop;
+	                    const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+	                    
+	                    if (currentScroll >= maxScroll) {
+	                        return -1; // Already at bottom
+	                    }
+	                    
+	                    const newScroll = Math.min(currentScroll + scrollAmount, maxScroll);
+	                    scroller.scrollTop = newScroll;
+	                    
+	                    return newScroll - currentScroll;
+	                """, grid);
+
+	                if (scrollResult != null && scrollResult instanceof Long) {
+	                    long scrolledAmount = (Long) scrollResult;
+	                    if (scrolledAmount > 0) {
+	                        scrolled = true;
+	                        System.out.println("Scrolled by: " + scrolledAmount + "px");
+	                    } else if (scrolledAmount == -1) {
+	                        System.out.println("Already at bottom of grid");
+	                        // If we're at bottom, we might have all data
+	                        break;
+	                    }
+	                }
+	            } catch (Exception e) {
+	                System.out.println("Vaadin scroll failed: " + e.getMessage());
+	            }
+
+	            // Strategy 2: Try page scroll
+	            if (!scrolled) {
+	                try {
+	                    long oldScroll = (long) js.executeScript("return window.pageYOffset;");
+	                    js.executeScript("window.scrollBy(0, 300);");
+	                    Thread.sleep(300);
+	                    long newScroll = (long) js.executeScript("return window.pageYOffset;");
+	                    if (newScroll > oldScroll) {
+	                        scrolled = true;
+	                        System.out.println("Scrolled page by: " + (newScroll - oldScroll) + "px");
+	                    }
+	                } catch (Exception e) {
+	                    System.out.println("Page scroll failed: " + e.getMessage());
+	                }
+	            }
+
+	            // Strategy 3: Try clicking on the grid and using keyboard
+	            if (!scrolled) {
+	                try {
+	                    js.executeScript("""
+	                        const grid = arguments[0];
+	                        // Focus on grid
+	                        grid.focus();
+	                        // Simulate PageDown key
+	                        const event = new KeyboardEvent('keydown', {
+	                            key: 'PageDown',
+	                            code: 'PageDown',
+	                            keyCode: 34,
+	                            bubbles: true
+	                        });
+	                        grid.dispatchEvent(event);
+	                    """, grid);
+	                    scrolled = true;
+	                    System.out.println("Used PageDown keyboard event");
+	                } catch (Exception e) {
+	                    System.out.println("Keyboard scroll failed: " + e.getMessage());
+	                }
+	            }
+
+	            // Wait for Vaadin to render new rows
+	            Thread.sleep(800);
+
+	            // Safety: If no change after multiple attempts, break
+	            if (noChangeCount >= 8) {
+	                System.out.println(
+	                        "Grid no longer changing. Collected " +
+	                        errors.size() + "/" + errorCount + " errors"
+	                );
+	                break;
+	            }
+
+	            // Additional safety: If we've scrolled a lot but still not getting errors
+	            if (scrollAttempts > 20 && errors.size() < errorCount) {
+	                System.out.println("Warning: After " + scrollAttempts + 
+	                                 " scroll attempts, only collected " + 
+	                                 errors.size() + " errors");
+	            }
+	        }
+
+	        // Clear and add collected errors
+	        errorMap.clear();
+	        errorMap.addAll(errors.values());
+
+	        System.out.println(
+	                "Final error count = " + errorMap.size() +
+	                " (Expected: " + errorCount + ")"
+	        );
+
+	        // Log any missing errors
+	        if (errorMap.size() < errorCount) {
+	            System.out.println("WARNING: Only collected " + errorMap.size() + 
+	                             " out of " + errorCount + " expected errors");
+	        }
+
+	        return errorMap.size() == errorCount;
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        errorMap.clear();
+	        errorMap.add(
+	                new BulkUploadError("1", "Issue in Error Messages")
+	        );
+	        return false;
+	    }
+	}
+	
 	private static Map<String, Integer> getPlanRecordDataMap(WebElement element) {
 		String uploadMessage = element.getText();
 		String[] uploadData = uploadMessage.split(",");

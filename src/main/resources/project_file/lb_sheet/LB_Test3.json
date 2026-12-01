@@ -5,7 +5,7 @@
   "14": "Please Enter correct MW Chasis Site A.As Site A is not Fiber Pop Id , Values can not be :MUX,EPT,NPT,CSR,CEN/ Please Enter Correct PCM Path/ Please Enter Correct Link Id:-INVALID-AutoSiteB412 / AutoSiteB412-INVALID",
   "15": "Please Enter Correct PCM Path/ Please Enter Correct Link Id:-AutoSiteA413-INVALID / INVALID-AutoSiteA413",
   "2": "Please Enter Final Project",
-  "3": "Enter Correct Final Project Value :-junoon 3,network re-engineering,junoon 2,new rollout,relocation,e-band,mw utilization & twamp,usof (1+0),usof (xpic),new rollout_uls,owner issue,los block,site locked,rsl issue,frequency change,card upgrade,ubr to microwave upgrade,e-band sdb,mw link swap,dual xpic new h1,dual xpic new h2,fwa",
+  "3": "Enter Correct Final Project Value :-junoon 3,network re-engineering,junoon 2,new rollout,relocation,e-band,mw utilization & twamp,usof (1+0),usof (xpic),new rollout_uls,owner issue,los block,rsl issue,frequency change,card upgrade,ubr to microwave upgrade,e-band sdb,mw link swap,dual xpic new h1,dual xpic new h2,fwa",
   "4": "Please enter Equipment Make valueAllowed values: NOKIA, CERAGON, AVIAT, HUAWEI, ERICSSON",
   "5": "Invalid Equipment Make value. Allowed values: NOKIA, CERAGON, AVIAT, HUAWEI, ERICSSON",
   "6": "Please Enter Link Id",

@@ -19,7 +19,9 @@ public class TsNavigateUtile {
 
 	private static final Map<String, Integer> depMap = Map.of(Department.CIRCLE_MW_PLANNER.getName(), 14,
 			Department.CIRCLE_OPERATION_TEAM.getName(), 9, Department.CIRCLE_DINC_PARTNER.getName(), 10,
-			Department.CIRCLE_DEPLOYMENT_TEAM.getName(), 10, Department.CIRCLE_MS_PARTNER.getName(), 8);
+			Department.CIRCLE_DEPLOYMENT_TEAM.getName(), 10, Department.CIRCLE_MS_PARTNER.getName(), 8,
+			Department.CIRCLE_FTTH_TEAM.getName(), 6, Department.CIRCLE_NOC_TEAM.getName(), 5,
+			Department.CIRCLE_CSR_PLANNER_TEAM.getName(), 11);
 
 	private static boolean navigate(WebDriverWait wait, String path) {
 		try {
@@ -113,12 +115,16 @@ public class TsNavigateUtile {
 
 	// open TS Reports
 	public static boolean navigateToReport(WebDriver driver, WebDriverWait wait, String user, String reportIdx) {
-		if (!user.equals(Department.CIRCLE_MW_PLANNER.getName())) {
+		if (!user.equals(Department.CIRCLE_MW_PLANNER.getName())
+				&& !user.equals(Department.CIRCLE_OPERATION_TEAM.getName())
+				&& !user.equals(Department.CIRCLE_FTTH_TEAM.getName())
+				&& !user.equals(Department.CIRCLE_CSR_PLANNER_TEAM.getName())) {
 			reportIdx = String.valueOf(Integer.parseInt(reportIdx) - 1);
 		}
-		String path = "/html[1]/body[1]/div[3]/app-layout-left-hybrid[1]/div[2]/div[1]/vaadin-vertical-layout[1]/div[1]/vaadin-vertical-layout[1]/div["
-				+ depMap.get(user) + "]/iron-collapse-layout[1]/vaadin-vertical-layout[1]/a[" + reportIdx + "]";
-		return navigate(driver, wait, path);
+		return navigate(driver, wait,
+				"/html[1]/body[1]/div[3]/app-layout-left-hybrid[1]/div[2]/div[1]/vaadin-vertical-layout[1]/div[1]/vaadin-vertical-layout[1]/div["
+						+ depMap.get(user) + "]/iron-collapse-layout[1]/vaadin-vertical-layout[1]/a[" + reportIdx
+						+ "]");
 	}
 
 	public static boolean navigateToTrackViewBulkOptions(WebDriver driver, WebDriverWait wait, int idx) {

@@ -79,6 +79,14 @@ public class DownloadDismantleReports {
 						() -> MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_DATA_REPORT.getPath()),
 						"Dismantle Data Report Open", "Failed to open Dismantle Data Report", users);
 
+				runStep(DismantleName.SRN,
+						() -> DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.DOWNLOAD_SRN),
+						"Dismantle Data Report Open", "Failed to open Dismantle Data Report", users);
+
+				runStep(DismantleName.DOWNLOAD_DATA_REPORT,
+						() -> MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_SRN_REPORT.getPath()),
+						"Dismantle Data Report Open", "Failed to open Dismantle Data Report", users);
+
 				runStep(DismantleName.HISTORY,
 						() -> DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.HISTORY),
 						"Dismantle History Report Open", "Failed to open Dismantle History Report", users);
@@ -105,6 +113,7 @@ public class DownloadDismantleReports {
 						"Dismantle Plan Jouney Report Download", "Failed to Download Dismantle Jouney Report", users);
 
 				userService.logOut(driver, wait);
+				createResultSheet.createResultForDownloadReport("DISMANTLE_REPORTS_"+users, data);
 			}
 
 		} catch (Exception e) {
@@ -113,85 +122,6 @@ public class DownloadDismantleReports {
 			createResultSheet.createResultForDownloadReport("DISMANTLE_REPORTS", data);
 		}
 
-	}
-
-	public void verifyDismantleReports(String users, WebDriver driver, WebDriverWait wait,
-			ProcessCalculationUtile processCalculationUtile, List<ProcessData> data, ReentrantLock lock) {
-		boolean verified = true;
-		try {
-			runStep(DismantleName.TRACK, () -> {
-				boolean b = true;
-				b &= DismantleNavigationUtile.openDismantleInfo(driver, wait, users);
-				b &= DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.TRACK);
-				return b;
-			}, "Dismantle Track Report Open", "Failed to open Dismantle Track Report", users, processCalculationUtile,
-					data, driver);
-
-			runStep(DismantleName.DOWNLOAD_TRACK_REPORT, () -> {
-				boolean b = true;
-				b &= MidsUtile.clickElement(wait, DismantlePath.DISMNATLE_OPTIONS.getPath());
-				b &= MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_TRACK_PAGE_REPORT.getPath());
-				return b;
-			}, "Dismantle Track Report Open", "Failed to open Dismantle Track Report", users, processCalculationUtile,
-					data, driver);
-
-			runStep(DismantleName.DATA_REPORT,
-					() -> DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.DATA_REPORT),
-					"Dismantle Data Report Open", "Failed to open Dismantle Data Report", users,
-					processCalculationUtile, data, driver);
-
-			runStep(DismantleName.DOWNLOAD_DATA_REPORT,
-					() -> MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_DATA_REPORT.getPath()),
-					"Dismantle Data Report Open", "Failed to open Dismantle Data Report", users,
-					processCalculationUtile, data, driver);
-
-			runStep(DismantleName.HISTORY,
-					() -> DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.HISTORY),
-					"Dismantle History Report Open", "Failed to open Dismantle History Report", users,
-					processCalculationUtile, data, driver);
-
-			runStep(DismantleName.DOWNLOAD_HISTORY,
-					() -> MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_HISTORY_AND_DELETE_HISTORY.getPath()),
-					"Dismantle History Report Open", "Failed to Download Dismantle History Report", users,
-					processCalculationUtile, data, driver);
-
-			runStep(DismantleName.DELETE_HISTORY,
-					() -> DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.DELETE_HISTORY),
-					"Dismantle Delete History Report Open", "Failed to open Dismantle Delete History Report", users,
-					processCalculationUtile, data, driver);
-			runStep(DismantleName.DOWNLOAD_DELETE_HISTORY,
-					() -> MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_HISTORY_AND_DELETE_HISTORY.getPath()),
-					"Dismantle delete History Report Download", "Failed to Download Dismantle delete History Report",
-					users, processCalculationUtile, data, driver);
-
-			runStep(DismantleName.PLAN_JUN,
-					() -> DismantleNavigationUtile.openReport(driver, wait, users, DismantleName.PLAN_JUN),
-					"Dismantle Plan Jouney Report Open", "Failed to open Dismantle Plan Jouney Report", users,
-					processCalculationUtile, data, driver);
-
-			runStep(DismantleName.DOWNLOAD_PLAN_JUN,
-					() -> MidsUtile.clickElement(wait, DismantlePath.DOWNLOAD_PLAN_JUN.getPath()),
-					"Dismantle Plan Jouney Report Download", "Failed to Download Dismantle Jouney Report", users,
-					processCalculationUtile, data, driver);
-		} catch (Exception e) {
-			// TODO: handle exception
-			e.printStackTrace();
-			verified = false;
-		} finally {
-			lock.lock();
-			try {
-				System.out.println(users + " Dismantle Done");
-				if (verified) {
-					createResultSheet.createResultForDownloadReport("DISMANTLE_Report" + users, data);
-				}
-			} catch (Exception e) {
-				// TODO: handle exceptione.
-				e.printStackTrace();
-				Thread.currentThread().interrupt();
-			} finally {
-				lock.unlock();
-			}
-		}
 	}
 
 	private boolean runStep(DismantleName name, Supplier<Boolean> step, String successMsg, String errorMsg,
@@ -217,6 +147,8 @@ public class DownloadDismantleReports {
 						|| DismantleName.DELETE_HISTORY.equals(name)
 						|| DismantleName.DOWNLOAD_DELETE_HISTORY.equals(name)) {
 					reportCount = getReportCount(DismantlePath.HISTORY_AND_DELETE_COUNT.getPath());
+				} else if (DismantleName.SRN.equals(name) || DismantleName.DOWNLOAD_SRN.equals(name)) {
+					reportCount = getReportCount(DismantlePath.SRN_COUNT.getPath());
 				} else {
 					log.info("Not Match Report, Count not get");
 				}
